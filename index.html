@@ -546,6 +546,153 @@
       letter-spacing: 0.04em;
     }
 
+    /* Gift Trigger Card */
+    .gift-card {
+      text-align: center;
+      padding: 26px 24px;
+    }
+
+    .gift-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      max-width: 340px;
+      margin: 6px auto 18px;
+    }
+
+    .btn-soft-pink {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(135deg, #faeaf0, #f3d7e1);
+      color: var(--accent-dark);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(181, 104, 128, 0.14);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-soft-pink:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #f8e2ea, #efcdd9);
+      box-shadow: 0 12px 24px rgba(181, 104, 128, 0.22);
+    }
+
+    /* Pop-up Modal Boneka & Bunga */
+    #flower-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 65;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    #flower-canvas.is-active {
+      opacity: 1;
+    }
+
+    .gift-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(60, 41, 48, 0.28);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .gift-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .gift-modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      background: #fff8fa;
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      box-shadow: 0 28px 70px rgba(85, 50, 62, 0.22);
+      padding: 30px 24px 28px;
+      text-align: center;
+      transform: translateY(16px) scale(0.96);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gift-modal.is-open .gift-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .gift-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .gift-close:hover {
+      background: var(--pink-soft);
+      color: var(--accent-dark);
+      transform: rotate(90deg);
+    }
+
+    .doll-frame {
+      width: 100%;
+      max-width: 245px;
+      margin: 4px auto 14px;
+      border-radius: 18px;
+      overflow: hidden;
+      animation: floatSoft 4.2s ease-in-out infinite;
+    }
+
+    .doll-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .gift-modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-bottom: 8px;
+    }
+
+    .gift-modal-caption {
+      font-size: 0.9rem;
+      color: var(--text-body);
+      line-height: 1.7;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
     @media (max-width: 480px) {
       .app-shell {
         padding: 20px 14px 40px;
@@ -556,6 +703,9 @@
       }
       .letter-card {
         padding: 28px 20px;
+      }
+      .gift-modal-card {
+        padding: 26px 20px 24px;
       }
     }
 
@@ -570,6 +720,7 @@
 </head>
 <body>
   <canvas id="particles-canvas" aria-hidden="true"></canvas>
+  <canvas id="flower-canvas" aria-hidden="true"></canvas>
 
   <main class="app-shell">
     <!-- HALAMAN PEMBUKA -->
@@ -583,11 +734,11 @@
         </div>
         <p class="kicker" id="intro-kicker"></p>
         <h1 class="intro-title">
-          Untuk <em id="intro-name"></em>
+          <span id="intro-greeting"></span> <em id="intro-name"></em>
         </h1>
         <p class="intro-subtitle" id="intro-subtitle"></p>
         <button type="button" id="open-btn" class="btn-primary">
-          <span>Buka Ucapan</span>
+          <span id="intro-btn-text"></span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M5 12h14" />
             <path d="m12 5 7 7-7 7" />
@@ -651,6 +802,19 @@
         <ul class="wishes-list" id="wishes-list"></ul>
       </section>
 
+      <!-- Button Kejutan Boneka & Bunga -->
+      <section class="card gift-card reveal-item" aria-label="Hadiah kecil">
+        <p class="kicker" id="gift-kicker" style="margin-bottom: 4px;"></p>
+        <p class="gift-desc" id="gift-desc"></p>
+        <button type="button" id="open-gift-btn" class="btn-soft-pink">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V21" />
+            <path d="M16.5 12A4.5 4.5 0 1 1 12 16.5M7.5 12a4.5 4.5 0 1 0 4.5 4.5" />
+          </svg>
+          <span id="gift-btn-text"></span>
+        </button>
+      </section>
+
       <!-- Lilin Virtual / Make a Wish -->
       <section class="card wish-candle-card reveal-item" aria-label="Tiup lilin virtual">
         <p class="kicker" style="margin-bottom: 4px;">Make a Wish</p>
@@ -675,6 +839,22 @@
     </section>
   </main>
 
+  <!-- POP-UP BONEKA MEMEGANG BUNGA -->
+  <div id="gift-modal" class="gift-modal" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
+    <div class="gift-modal-card">
+      <button type="button" id="close-gift-btn" class="gift-close" aria-label="Tutup pop-up">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="doll-frame">
+        <img src="boneka-bunga.jpg" alt="Boneka beruang lucu memegang buket bunga pink" />
+      </div>
+      <h2 class="gift-modal-title" id="gift-modal-title"></h2>
+      <p class="gift-modal-caption" id="gift-modal-caption"></p>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     //  EDIT DATA & KATA-KATA UCAPAN KAMU DI SINI
@@ -685,29 +865,38 @@
       namaPengirim: "Zizi",
       tanggal: "Turning 21",
 
-      // Halaman pembuka (sebelum tombol diklik)
-      introKicker: "A Little Note For You",
-      introSubtitle: "Ada sedikit ucapan sederhana yang sengaja dibuat khusus buat kamu hari ini.",
+      // 1. HALAMAN DEPAN (tampilan awal sebelum dibuka - dibuat lebih santai)
+      introKicker: "Hallowwww Selamat Ulang Tahun Yawwww",
+      introGreeting: "Haloo,",
+      introSubtitle: "Minta Tolong Dibaca Yawww, ada sedikit ucapan kecil dari zizi buat hari spesial kamu .",
+      introButtonText: "Buka Yaww",
 
-      // Bagian atas halaman utama
+      // 2. BAGIAN ATAS HALAMAN UTAMA & LAGU
       heroHeading: "Happy 21st Birthday,",
       heroTagline: "Semoga hari ini terasa tenang, hangat, dan penuh senyum.",
-      musicHint: "Putar lagunya dulu biar bacanya sambil ditemani Die With A Smile.",
+      musicHint: "di play yaww lagunya ,btw ini lagu yang buat aku keinget kamu hehehe.",
 
-      // Isi surat (longtext) - bisa tambah/kurangi paragraf sesukamu
+      // 3. BAGIAN LONGTEXT / ISI SURAT (ubah atau tambah paragraf di sini)
       sapaan: "Dear Tiwi,",
       ucapanParagraf: [
         "21 looks really good on you, Pratiwi. Happy birthday ya.",
-        "Di usia yang baru ini, semoga harimu hari ini se-tenang langit sore, dan tahun-tahun ke depan penuh sama hal-hal kecil yang bikin kamu senyum tulus tanpa alasan. Aku juga berharap di fase 21 ini, kamu nggak pernah ngerasa sendirian pas lagi capek-capeknya ngejar apa yang kamu mau.",
-        "Kalau suatu saat dunia lagi berisik banget atau rasanya lagi berat, tarik napas sebentar aja—no rush, you don't have to figure everything out all at once. Semoga ada banyak hal baik dan manis yang nunggu kamu di depan, dan semoga aku selalu bisa ada di samping kamu buat ikut nyaksiin setiap prosesnya. Once again, happy 21st birthday, Tiwi."
+        "Di usia yang baru ini, semoga harimu hari ini kamu bahagia terus yaw, dan tahun-tahun ke depan penuh sama hal-hal kecil yang bikin kamu senyum tulus tanpa alasan. Aku juga berharap di umur kamu yang udah ga kecil lagi yang ke 21 ini, kamu nggak pernah ngerasa sendirian pas lagi capek-capeknya ngejar apa yang kamu mau.",
+        "Kalau suatu saat dunia lagi berisik banget dan merasa berpihak ke kamu atau rasanya lagi berat,Ada aku kok yang setiap waktu bisa kamu mintain tolong gausah malu aku tetep welcome walau kita udah ga sama sama lagi kayak tahun kemarin. Semoga ada banyak hal baik dan manis yang nunggu kamu di depan, dan semoga aku selalu bisa ada di samping kamu buat ikut nyaksiin setiap prosesnya Aamiin. Once again, happy 21st birthday, Tiwi."
       ],
       penutupLabel: "Always cheering for you,",
 
-      // Harapan singkat (kosongkan array [] jika tidak ingin menampilkan bagian ini)
+      // 4. HARAPAN SINGKAT (kosongkan array [] jika tidak ingin ditampilkan)
       judulHarapan: "Little Wishes For You",
-      daftarHarapan: [],
+      daftarHarapan: ["iwishthebestforu"],
 
-      // Pesan setelah lilin virtual ditiup
+      // 5. BUTTON & POP-UP BONEKA MEMEGANG BUNGA
+      giftKicker: "Little Surprise",
+      giftDesc: "Ada titipan kecil nih buat kamu, coba diklik deh.",
+      giftButtonText: "Ambil Bunganya",
+      giftModalTitle: "Bunga buat yang lagi ultah",
+      giftModalCaption: "Belum bisa ngasih langsung, jadi lewat boneka kecil ini dulu ya. Semoga hari ini kamu happy terus!",
+
+      // 6. LILIN VIRTUAL & FOOTER
       pesanSetelahTiupLilin: "Semoga semua doa baikmu di usia 21 ini dikabulkan satu per satu.",
       footerText: "Made thoughtfully for Pratiwi"
     };
@@ -719,8 +908,10 @@
       document.title = `Happy Birthday, ${CONFIG.namaTeman}`;
 
       $("intro-kicker").textContent = CONFIG.introKicker;
+      $("intro-greeting").textContent = CONFIG.introGreeting;
       $("intro-name").textContent = CONFIG.namaTeman;
       $("intro-subtitle").textContent = CONFIG.introSubtitle;
+      $("intro-btn-text").textContent = CONFIG.introButtonText;
 
       $("hero-date").textContent = CONFIG.tanggal;
       $("hero-heading").textContent = CONFIG.heroHeading;
@@ -768,6 +959,12 @@
         wishesSection.style.display = "none";
       }
 
+      $("gift-kicker").textContent = CONFIG.giftKicker;
+      $("gift-desc").textContent = CONFIG.giftDesc;
+      $("gift-btn-text").textContent = CONFIG.giftButtonText;
+      $("gift-modal-title").textContent = CONFIG.giftModalTitle;
+      $("gift-modal-caption").textContent = CONFIG.giftModalCaption;
+
       $("footer-note").textContent = sender ? `${CONFIG.footerText} · ${sender}` : CONFIG.footerText;
 
       // Transisi buka ucapan
@@ -792,6 +989,34 @@
         }, 420);
       });
 
+      // Pop-up Boneka & Bunga + Efek Bunga Berjatuhan
+      const giftModal = $("gift-modal");
+      const openGiftBtn = $("open-gift-btn");
+      const closeGiftBtn = $("close-gift-btn");
+
+      function openGiftModal() {
+        giftModal.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+        startFallingFlowers();
+      }
+
+      function closeGiftModal() {
+        giftModal.classList.remove("is-open");
+        document.body.style.overflow = "";
+        stopFallingFlowers();
+      }
+
+      openGiftBtn.addEventListener("click", openGiftModal);
+      closeGiftBtn.addEventListener("click", closeGiftModal);
+      giftModal.addEventListener("click", (e) => {
+        if (e.target === giftModal) closeGiftModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && giftModal.classList.contains("is-open")) {
+          closeGiftModal();
+        }
+      });
+
       // Interaksi tiup lilin
       const blowBtn = $("blow-btn");
       const flame = $("candle-flame");
@@ -812,12 +1037,21 @@
     const ctx = canvas.getContext("2d");
     let particles = [];
 
-    function resizeCanvas() {
+    // Falling flowers canvas (active when pop-up opens)
+    const flowerCanvas = document.getElementById("flower-canvas");
+    const flowerCtx = flowerCanvas.getContext("2d");
+    let flowers = [];
+    let flowerAnimId = null;
+    let flowersRunning = false;
+
+    function resizeAllCanvases() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      flowerCanvas.width = window.innerWidth;
+      flowerCanvas.height = window.innerHeight;
     }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+    window.addEventListener("resize", resizeAllCanvases);
+    resizeAllCanvases();
 
     function createAmbientParticle() {
       return {
@@ -887,6 +1121,103 @@
     }
 
     animateParticles();
+
+    // Falling flowers & petals system
+    const FLOWER_COLORS = [
+      "rgba(243, 196, 210, 0.92)",
+      "rgba(235, 174, 194, 0.9)",
+      "rgba(250, 220, 229, 0.95)",
+      "rgba(222, 155, 177, 0.86)"
+    ];
+
+    function createFlower(startAbove) {
+      return {
+        x: Math.random() * flowerCanvas.width,
+        y: startAbove ? -20 - Math.random() * flowerCanvas.height * 0.6 : Math.random() * flowerCanvas.height,
+        size: Math.random() * 7 + 7,
+        vy: Math.random() * 1.4 + 1.1,
+        swayAmp: Math.random() * 0.9 + 0.4,
+        swayPhase: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.03,
+        isBlossom: Math.random() > 0.42,
+        color: FLOWER_COLORS[Math.floor(Math.random() * FLOWER_COLORS.length)]
+      };
+    }
+
+    function drawBlossom(f) {
+      flowerCtx.save();
+      flowerCtx.translate(f.x, f.y);
+      flowerCtx.rotate(f.rot);
+
+      if (f.isBlossom) {
+        // 5-petal soft flower
+        flowerCtx.fillStyle = f.color;
+        for (let i = 0; i < 5; i++) {
+          flowerCtx.save();
+          flowerCtx.rotate((Math.PI * 2 * i) / 5);
+          flowerCtx.beginPath();
+          flowerCtx.ellipse(0, -f.size * 0.52, f.size * 0.34, f.size * 0.52, 0, 0, Math.PI * 2);
+          flowerCtx.fill();
+          flowerCtx.restore();
+        }
+        flowerCtx.beginPath();
+        flowerCtx.arc(0, 0, f.size * 0.2, 0, Math.PI * 2);
+        flowerCtx.fillStyle = "rgba(255, 245, 220, 0.95)";
+        flowerCtx.fill();
+      } else {
+        // Single falling petal
+        flowerCtx.beginPath();
+        flowerCtx.ellipse(0, 0, f.size * 0.42, f.size * 0.72, 0.3, 0, Math.PI * 2);
+        flowerCtx.fillStyle = f.color;
+        flowerCtx.fill();
+      }
+
+      flowerCtx.restore();
+    }
+
+    function animateFlowers() {
+      if (!flowersRunning) return;
+      flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
+
+      for (let i = 0; i < flowers.length; i++) {
+        const f = flowers[i];
+        f.swayPhase += 0.025;
+        f.y += f.vy;
+        f.x += Math.sin(f.swayPhase) * f.swayAmp;
+        f.rot += f.vRot;
+
+        if (f.y > flowerCanvas.height + 24) {
+          flowers[i] = createFlower(true);
+          flowers[i].y = -20;
+        }
+        drawBlossom(flowers[i]);
+      }
+
+      flowerAnimId = requestAnimationFrame(animateFlowers);
+    }
+
+    function startFallingFlowers() {
+      flowers = [];
+      for (let i = 0; i < 36; i++) {
+        flowers.push(createFlower(true));
+      }
+      flowersRunning = true;
+      flowerCanvas.classList.add("is-active");
+      if (flowerAnimId) cancelAnimationFrame(flowerAnimId);
+      animateFlowers();
+    }
+
+    function stopFallingFlowers() {
+      flowerCanvas.classList.remove("is-active");
+      setTimeout(() => {
+        if (!document.getElementById("gift-modal").classList.contains("is-open")) {
+          flowersRunning = false;
+          if (flowerAnimId) cancelAnimationFrame(flowerAnimId);
+          flowerCtx.clearRect(0, 0, flowerCanvas.width, flowerCanvas.height);
+        }
+      }, 450);
+    }
   </script>
 </body>
 </html>
